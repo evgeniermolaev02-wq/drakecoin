@@ -1,0 +1,15 @@
+[package]
+name = "drake_crypto"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "drake_crypto"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module", "generate-import-lib", "abi3-py311"] }
+curve25519-dalek = { version = "4.1", features = ["digest"] }
+sha2 = "0.10"
+rand = "0.8"
+hex = "0.4"

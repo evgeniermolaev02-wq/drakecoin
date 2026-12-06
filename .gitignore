@@ -1,0 +1,32 @@
+# Приватные ключи, кошельки и паспорта нод (НИКОГДА не коммитить!)
+*.cookie
+*_wallet.json
+user_wallet.json
+pool_wallet.json
+node_identity.json
+node_cert.json
+unlock.sig
+
+# Локальные базы данных блокчейна и мемпула
+*.db
+*.db-shm
+*.db-wal
+chain.json*
+
+# Скомпилированные бинарники и кэш сборки
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+*.dll
+*.pyd
+*.so
+drake_crypto/target/
+drake_crypto/Cargo.lock
+
+# Временные и посторонние файлы
+*.tar.gz
+*.enc
+*.log
+victim_id.txt
