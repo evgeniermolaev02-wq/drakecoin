@@ -1,19 +1,21 @@
+**[English](README.md) | [Русский](README_RU.md)**
+
 # DrakeCoin (DRK)
 
-Экспериментальная приватная криптовалюта с анонимными транзакциями (RingCT). Сделана ради практики и тестов на связке **Python + Rust + C++**.
+An experimental privacy-focused cryptocurrency implementing RingCT transactions, built as a hands-on engineering project using **Python + Rust + C++**.
 
-## Что внутри
+## Project Structure
 
-* `drake_crypto/` — крипто-ядро на Rust (`curve25519-dalek` + `PyO3`). Стелс-адреса, Pedersen Commitments и кольцевые подписи (CLSAG/MLSAG) для скрытия отправителя, получателя и сумм.
-* `core_miner.cpp` — многопоточный SHA-256 майнер на C++ (считает midstate и быстро отсеивает хэши по старшим 64 битам).
-* `kernel.py` — ядро ноды, валидатор блоков/транзакций и хранение цепи в SQLite.
-* `srv_network.py` — пул для майнеров. Награда за блок уходит майнеру, а комиссия за транзакции — пулу, который собрал блок (всё через приватные Coinbase UTXO).
-* `srv_p2p.py` — P2P-обмен между нодами (Gossip, подпись пакетов и защита от спама через микро-PoW).
-* `wallet.py` — консольный кошелек: умеет генерить адреса, сканировать блоки по ключу просмотра и отправлять анонимные переводы.
+* `drake_crypto/` — Rust crypto core (`curve25519-dalek` + `PyO3`). Handles stealth addresses, Pedersen Commitments, and linkable ring signatures (CLSAG/MLSAG-style) to hide sender, receiver, and amounts.
+* `core_miner.cpp` — multi-threaded C++ SHA-256 miner with midstate caching and fast 64-bit target pre-filtering.
+* `kernel.py` — node core, block/transaction validator, and SQLite chain storage.
+* `srv_network.py` — mining pool server. Block rewards go to the miner while transaction fees go to the pool that assembled the block, both issued as private Coinbase UTXOs.
+* `srv_p2p.py` — P2P networking layer featuring gossip peer discovery, signed packets, and micro-PoW anti-spam protection.
+* `wallet.py` — CLI wallet for key generation, view-key blockchain scanning, and sending private transfers.
 
-## Как собрать
+## Build Instructions
 
-Нужны: Python 3.10+, Rust (`cargo`), `maturin` (`pip install maturin`) и C++ компилятор (`g++` или MinGW).
+Requirements: Python 3.10+, Rust (`cargo`), `maturin` (`pip install maturin`), and a C++ compiler (`g++` or MinGW).
 
 **Linux / macOS / Termux (Android):**
 ```bash
@@ -25,7 +27,7 @@ pip install --force-reinstall target/wheels/*abi3*.whl
 cd ..
 ```
 
-**Windows (через MinGW / WSL):**
+**Windows (via MinGW / WSL):**
 ```bash
 x86_64-w64-mingw32-g++ -O3 -shared -static -static-libgcc -static-libstdc++ core_miner.cpp -o miner.dll
 
@@ -35,29 +37,29 @@ cp target/x86_64-pc-windows-gnu/release/drake_crypto.dll ../drake_crypto.pyd
 cd ..
 ```
 
-## Запуск
+## Running the Node & Miner
 
-1. **Создаем кошелек:**
+1. **Generate a wallet:**
    ```bash
    python wallet.py my_wallet.json
    ```
-   Скрипт выдаст адрес вида `DRK:<spend_pk>:<view_pk>`. Его нужно вписать в `MY_WALLET` в `miner.py`.
+   Copy your `DRK:<spend_pk>:<view_pk>` address and paste it into `MY_WALLET` inside `miner.py`.
 
-2. **Запускаем ноду:**
-   Если есть знакомая нода в сети, закинь её IP в `peers.txt` и стартуй ядро:
+2. **Start the node:**
+   If you have a peer IP to bootstrap from, add it to `peers.txt` and run the kernel:
    ```bash
-   echo "IP_СЕРВЕРА" > peers.txt
+   echo "SEED_NODE_IP" > peers.txt
    python kernel.py
    ```
-   * `50003` (TCP) — P2P-порт для связи между нодами.
-   * `65535` (TCP) — порт пула (сюда цепляются майнеры и кошельки).
+   * `50003` (TCP) — P2P port for node synchronization.
+   * `65535` (TCP) — Pool & RPC port for miners and wallets.
 
-3. **Запускаем майнер:**
+3. **Start mining:**
    ```bash
    python miner.py 127.0.0.1
    ```
-   *(Вместо `127.0.0.1` можно указать IP любой удаленной ноды с открытым портом `65535`).*
+   *(Replace `127.0.0.1` with any remote node IP that has port `65535` open).*
 
-## Тестнет и баги
+## Testnet & Contributions
 
-Проект живой и развивается, так что любая помощь с тестами приветствуется. Если получилось сломать консенсус, сделать двойную трату, положить P2P или есть идеи по оптимизации криптографии (например, прикрутить нормальные Bulletproofs) — смело открывайте Issue или кидайте PR.
+The project is actively evolving, and any help with stress-testing or code review is welcome. If you manage to break consensus, pull off a double-spend, stall the P2P layer, or want to contribute improvements (like proper Bulletproofs in Rust), feel free to open an Issue or submit a PR.
