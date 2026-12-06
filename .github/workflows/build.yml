@@ -1,0 +1,72 @@
+name: Build DrakeCoin Binaries
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Rust & maturin
+        run: |
+          rustup default stable
+          pip install maturin
+
+      - name: Build C++ Miner (libminer.so)
+        run: g++ -O3 -shared -fPIC core_miner.cpp -o libminer.so
+
+      - name: Build Rust Crypto Core
+        run: |
+          cd drake_crypto
+          maturin build --release
+
+      - name: Upload Linux Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: drakecoin-linux-x86_64
+          path: |
+            libminer.so
+            drake_crypto/target/wheels/*.whl
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Rust & maturin
+        run: |
+          rustup default stable
+          pip install maturin
+
+      - name: Build C++ Miner (miner.dll)
+        run: g++ -O3 -shared -static -static-libgcc -static-libstdc++ core_miner.cpp -o miner.dll
+
+      - name: Build Rust Crypto Core (drake_crypto.pyd)
+        run: |
+          cd drake_crypto
+          maturin build --release
+          python -c "import zipfile, glob, shutil; whl = glob.glob('target/wheels/*.whl')[0]; z = zipfile.ZipFile(whl); pyd = [f for f in z.namelist() if f.endswith('.pyd')][0]; z.extract(pyd, '.'); shutil.move(pyd, '../drake_crypto.pyd')"
+
+      - name: Upload Windows Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: drakecoin-windows-x86_64
+          path: |
+            miner.dll
+            drake_crypto.pyd
